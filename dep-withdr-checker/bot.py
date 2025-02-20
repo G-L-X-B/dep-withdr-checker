@@ -36,13 +36,23 @@ async def display_token_status(message: Message, command: CommandObject):
         return
 
     results = await fetch_token_network_availability(command.args.split()[0].upper())
-    table = '\n\n'.join([make_table(result) for result in results])
+    net_width = max(
+        map(
+            lambda x: len(x['net']),
+            chain(*map(
+                lambda ttn: ttn.networks,
+                results
+            ))
+        ),
+        default=0
+    )
+    table = '\n\n'.join([make_table(result, net_width) for result in results])
     await message.answer(
             f'<pre>{table}</pre>', ParseMode.HTML
         )
 
 
-def make_table(entry):
+def make_table(entry, net_width: int = None):
     if entry.status.mark != Status.Mark.SUCCESS:
         res_str = f'{entry.exchange}: Ошибка при получении токена: {entry.status}.'
     else:
@@ -56,6 +66,8 @@ def make_table(entry):
             right_padding_width=1,
             sortby=entry.ticker
         )
+        if net_width is not None:
+            table.min_width[entry.ticker] = net_width
         table.add_rows(
             [net['net'], '✅' if net['dep'] else '❌', '✅' if net['wit'] else '❌']
             for net in entry.networks
