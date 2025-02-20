@@ -9,7 +9,7 @@ from . import gateio
 from . import htx
 from . import kucoin
 from . import lbank
-from . import mexc
+# from . import mexc
 from . import okx
 
 
