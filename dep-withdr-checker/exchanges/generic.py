@@ -1,7 +1,7 @@
 from asyncio import Event
 from datetime import datetime, timedelta
 from enum import StrEnum
-from typing import Tuple
+from typing import Mapping, List, Tuple
 
 
 class Status:
@@ -26,21 +26,21 @@ class Status:
 
 
 class TokenToNetwork:
-    def __init__(self, exchange: str, ticker: str, networks: Tuple[Tuple[str, bool, bool], ...]):
+    def __init__(self, exchange: str, ticker: str, networks: List[Mapping]):
         self.status = Status()
         self.exchange = exchange
         self.ticker = ticker
-        self.networks = networks
+        self.networks: List[Mapping] = networks
 
     @staticmethod
     def fail(exchange, about):
-        result = TokenToNetwork(exchange, 'None', ())
+        result = TokenToNetwork(exchange, 'None', [])
         result.status = Status.fail(about)
         return result
 
     @staticmethod
     def maintenance(exchange, ticker, about='Local maintenance'):
-        result = TokenToNetwork(exchange, ticker, ())
+        result = TokenToNetwork(exchange, ticker, [])
         result.status = Status(Status.Mark.MAINTENANCE, about)
         return result
 
@@ -78,7 +78,7 @@ class Cache:
         await self.fetch.wait()
         if self.fail_state:
             return None
-        return self.tokens.get(token, ())
+        return self.tokens.get(token, [])
 
     def start_waiting(self):
         self.fetch = Event()

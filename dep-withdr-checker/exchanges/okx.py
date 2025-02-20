@@ -143,10 +143,12 @@ def create_signature(timestamp, method: str, params: dict, body: str = ''):
 
 async def parse_json(json: dict) -> dict:
     tokens = {
-        k: tuple(
-            (net['chain'], net['canDep'], net['canWd'])
-            for net in g
-        )
+        k: [{
+                'net': net['chain'],
+                'dep': net['canDep'],
+                'wit': net['canWd']
+            } for net in g
+        ]
         for k, g in groupby(json['data'], lambda r: r['ccy'])
     }
     return tokens

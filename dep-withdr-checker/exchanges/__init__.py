@@ -23,5 +23,5 @@ def configure(config: Mapping):
     htx.configure(config[htx.EXCHANGE])
     kucoin.configure(config[kucoin.EXCHANGE])
     lbank.configure(config[lbank.EXCHANGE])
-    mexc.configure(config[mexc.EXCHANGE])
+    # mexc.configure(config[mexc.EXCHANGE])
     okx.configure(config[okx.EXCHANGE])

@@ -53,10 +53,10 @@ async def get_token_network_availability(token: str) -> TokenToNetwork:
             return TokenToNetwork(
                 EXCHANGE,
                 token,
-                tuple((
-                        net['chain'],
-                        net['is_deposit_disabled'] == 0,
-                        net['is_withdraw_disabled'] == 0
-                    ) for net in await response.json()
-                )
+                [{
+                        'net': net['chain'],
+                        'dep': net['is_deposit_disabled'] == 0,
+                        'wit': net['is_withdraw_disabled'] == 0
+                    } for net in await response.json()
+                ]
             )

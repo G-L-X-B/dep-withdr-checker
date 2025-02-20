@@ -55,8 +55,10 @@ async def get_token_network_availability(token: str) -> TokenToNetwork:
             return TokenToNetwork(
                 EXCHANGE,
                 token,
-                tuple(
-                    (net['chainName'], net['canDeposit'], net['canDraw'])
-                    for net in json['data']
-                )
+                [{
+                        'net': net['chainName'],
+                        'dep': net['canDeposit'],
+                        'wit': net['canDraw']
+                    } for net in json['data']
+                ]
             )

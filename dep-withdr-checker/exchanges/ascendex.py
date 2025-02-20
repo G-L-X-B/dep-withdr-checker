@@ -87,10 +87,12 @@ async def fetch_data() -> Tuple[dict, str]:
 
 async def parse_json(json: dict) -> dict:
     tokens = {
-        token['assetCode']: tuple(
-            (net['chainName'], net['allowDeposit'], net['allowWithdraw'])
-            for net in token['blockChain']
-        )
+        token['assetCode']: [{
+                'net': net['chainName'],
+                'dep': net['allowDeposit'],
+                'wit': net['allowWithdraw']
+            } for net in token['blockChain']
+        ]
         for token in json['data']
     }
     return tokens

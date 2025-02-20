@@ -1,6 +1,7 @@
 # Да выкинуть этого бота в другой сервис нафиг
 import logging
 from asyncio import run
+from itertools import chain
 from configparser import ConfigParser
 
 from aiogram import Bot, Dispatcher
@@ -56,8 +57,8 @@ def make_table(entry):
             sortby=entry.ticker
         )
         table.add_rows(
-            [net, '✅' if dep else '❌', '✅' if wit else '❌']
-            for net, dep, wit in entry.networks
+            [net['net'], '✅' if net['dep'] else '❌', '✅' if net['wit'] else '❌']
+            for net in entry.networks
         )
         res_str = f'{entry.exchange}\n{table}'
     return res_str

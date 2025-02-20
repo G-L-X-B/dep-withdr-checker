@@ -111,12 +111,13 @@ def create_signature(timestamp, payload: str):
 
 
 async def parse_json(json: dict) -> dict:
-    tokens = {}
-    for coin in json['result']['rows']:
-        tokens[coin['coin']] = tuple((
-                 net['chain'],
-                 net['chainDeposit'] == '1',
-                 net['chainWithdraw'] == '1'
-            ) for net in coin['chains']
-        )
+    tokens = {
+        coin['coin']: [{
+                'net': net['chain'],
+                'dep': net['chainDeposit'] == '1',
+                'wit': net['chainWithdraw'] == '1'
+            } for net in coin['chains']
+        ]
+        for coin in json['result']['rows']
+    }
     return tokens
