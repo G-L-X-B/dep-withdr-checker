@@ -26,7 +26,7 @@ async def get_token_network_availability(token: str) -> TokenToNetwork:
         logging.debug(
             f'{EXCHANGE}: Retrieving cached value or waiting for inbound request')
         token_data = await _cache.get_token(token)
-        logging.debug(f'{EXCHANGE}: Retrieved cached value.')
+        logging.debug(f'{EXCHANGE}: Retrieved cached value')
         if token_data is None:
             res = TokenToNetwork.fail(EXCHANGE, _cache.msg)
         else:
