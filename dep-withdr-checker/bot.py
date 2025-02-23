@@ -30,9 +30,10 @@ async def greet(message: Message):
 @dp.message(Command('status', prefix='!'))
 async def display_token_status(message: Message, command: CommandObject):
     if command.args is None:
-        await message.answer(f'''Не вижу токен, который надо найти!
+        await message.answer(
+            f'''Не вижу токен, который надо найти!
 Вот формат команды: <code>!status {html.quote('<token>')}</code>.''',
-                             ParseMode.HTML)
+            ParseMode.HTML)
         return
 
     results = await fetch_token_network_availability(command.args.split()[0].upper())
@@ -46,10 +47,15 @@ async def display_token_status(message: Message, command: CommandObject):
         ),
         default=0
     )
-    table = '\n\n'.join([make_table(result, net_width) for result in results])
-    await message.answer(
-            f'<pre>{table}</pre>', ParseMode.HTML
-        )
+
+    queue = []
+    for result in results:
+        block = make_table(result, net_width)
+        if sum(map(lambda t: len(t), queue)) + len(block) + 2 * len(queue) > 4096:
+            await message.answer(f'<pre>{'\n\n'.join(queue)}</pre>', ParseMode.HTML)
+            queue = []
+        queue.append(block)
+    await message.answer(f'<pre>{'\n\n'.join(queue)}</pre>', ParseMode.HTML)
 
 
 def make_table(entry, net_width: int = None):
@@ -100,6 +106,6 @@ if __name__ == '__main__':
         level={
             'Debug': logging.DEBUG
         }[config['DEFAULT']['LogLevel']],
-        # filename=config['DEFAULT']['Filename']
+        filename=config['DEFAULT']['Filename']
     )
     run(main(config))
