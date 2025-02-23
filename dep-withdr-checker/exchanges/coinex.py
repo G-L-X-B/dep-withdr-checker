@@ -17,7 +17,7 @@ _cache = Cache(timedelta(milliseconds=200))
 
 def configure(section: Mapping):
     global HOST, PREFIX #, API_KEY, API_SECRET
-    HOST = section['EndPoint']
+    HOST = section['Endpoint']
     PREFIX = section['Prefix']
 
 

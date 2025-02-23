@@ -18,7 +18,7 @@ _cache = Cache(timedelta(milliseconds=500))
 
 def configure(section: Mapping):
     global HOST, PREFIX
-    HOST = section['EndPoint']
+    HOST = section['Endpoint']
     PREFIX = section['Prefix']
 
 

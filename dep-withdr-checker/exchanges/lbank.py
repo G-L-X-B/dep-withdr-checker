@@ -16,7 +16,7 @@ _limits = {}
 
 def configure(section: Mapping):
     global HOST, PREFIX
-    HOST = section['EndPoint']
+    HOST = section['Endpoint']
     PREFIX = section['Prefix']
 
 

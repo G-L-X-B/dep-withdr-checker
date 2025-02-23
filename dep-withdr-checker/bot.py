@@ -1,4 +1,3 @@
-# Да выкинуть этого бота в другой сервис нафиг
 import logging
 from asyncio import run
 from itertools import chain
@@ -9,11 +8,8 @@ from aiogram import html
 from aiogram.enums.parse_mode import ParseMode
 from aiogram.filters import Command, CommandObject, CommandStart
 from aiogram.types import Message
+from aiohttp import ClientSession
 from prettytable import HRuleStyle, PrettyTable, VRuleStyle
-
-from exchanges import configure
-from exchanges.aggregate import fetch_token_network_availability
-from exchanges.generic import Status
 
 
 dp = Dispatcher()
@@ -29,6 +25,7 @@ async def greet(message: Message):
 
 @dp.message(Command('status', prefix='!'))
 async def display_token_status(message: Message, command: CommandObject):
+    global config
     if command.args is None:
         await message.answer(
             f'''Не вижу токен, который надо найти!
@@ -36,21 +33,21 @@ async def display_token_status(message: Message, command: CommandObject):
             ParseMode.HTML)
         return
 
-    results = await fetch_token_network_availability(command.args.split()[0].upper())
+    ticker = command.args.split()[0].upper()
+    async with ClientSession() as session:
+        async with session.get(f'{config['Bot']['Endpoint']}{ticker}') as response:
+            results = await response.json()
     net_width = max(
         map(
-            lambda x: len(x['net']),
-            chain(*map(
-                lambda ttn: ttn.networks,
-                results
-            ))
+            lambda k: len(k['net']),
+            chain(*results.values())
         ),
         default=0
     )
 
     queue = []
-    for result in results:
-        block = make_table(result, net_width)
+    for exchange, data in results.items():
+        block = make_table(exchange, ticker, data, net_width)
         if sum(map(lambda t: len(t), queue)) + len(block) + 2 * len(queue) > 4096:
             await message.answer(f'<pre>{'\n\n'.join(queue)}</pre>', ParseMode.HTML)
             queue = []
@@ -58,39 +55,28 @@ async def display_token_status(message: Message, command: CommandObject):
     await message.answer(f'<pre>{'\n\n'.join(queue)}</pre>', ParseMode.HTML)
 
 
-def make_table(entry, net_width: int = None):
-    if entry.status.mark != Status.Mark.SUCCESS:
-        res_str = f'{entry.exchange}: Ошибка при получении токена: {entry.status}.'
-    else:
-        table = PrettyTable(
-            [entry.ticker, 'Dep', 'Wit'],
-            align='l',
-            hrules=HRuleStyle.HEADER,
-            vrules=VRuleStyle.NONE,
-            padding_width=0,
-            left_padding_width=0,
-            right_padding_width=1,
-            sortby=entry.ticker
-        )
-        if net_width is not None:
-            table.min_width[entry.ticker] = net_width
-        table.add_rows(
-            [net['net'], '✅' if net['dep'] else '❌', '✅' if net['wit'] else '❌']
-            for net in entry.networks
-        )
-        res_str = f'{entry.exchange}\n{table}'
+def make_table(exchange: str, ticker: str, data: list[dict], net_width: int = None):
+    table = PrettyTable(
+        [ticker, 'Dep', 'Wit'],
+        align='l',
+        hrules=HRuleStyle.HEADER,
+        vrules=VRuleStyle.NONE,
+        padding_width=0,
+        left_padding_width=0,
+        right_padding_width=1,
+        sortby=ticker
+    )
+    if net_width is not None:
+        table.min_width[ticker] = net_width
+    table.add_rows(
+        [net['net'], '✅' if net['dep'] else '❌', '✅' if net['wit'] else '❌']
+        for net in data
+    )
+    res_str = f'{exchange}\n{table}'
     return res_str
 
 
-async def create_bot(config):
-    bot = Bot(config['Bot']['Token'])
-    await bot.delete_webhook(drop_pending_updates=True)
-    return bot
-
-
 async def main(config):
-    configure(config)
-
     bot = Bot(config['Bot']['Token'])
 
     await bot.delete_webhook(drop_pending_updates=True)
@@ -103,9 +89,7 @@ if __name__ == '__main__':
     config = ConfigParser()
     config.read('config.cfg')
     logging.basicConfig(
-        level={
-            'Debug': logging.DEBUG
-        }[config['DEFAULT']['LogLevel']],
-        filename=config['DEFAULT']['Filename']
+        level=config['Bot']['LogLevel'],
+        filename=config['Bot']['LogFile']
     )
     run(main(config))
